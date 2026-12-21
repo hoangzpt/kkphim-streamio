@@ -1,3 +1,4 @@
+const { CATALOG_ID: ARCHIVE_CATALOG_ID, ID_PREFIX: ARCHIVE_ID_PREFIX } = require("./archiveApi");
 const kkphim = require("./kkphimApi");
 
 const FALLBACK_GENRES = [
@@ -99,26 +100,28 @@ async function buildManifest() {
 
     // 4. Danh mục lọc theo Năm phát hành (dropdown genre sẽ hiển thị danh sách Năm)
     ...buildCatalogEntry("kkphim-theo-nam", "KKPhim: Theo Năm", ["movie", "series"], POPULAR_YEARS),
+
+    ...buildCatalogEntry(ARCHIVE_CATALOG_ID, "Internet Archive", ["movie"]),
   ];
 
   return {
     id: "org.kkphim.stremio.addon",
-    version: "1.3.1",
+    version: "1.4.0",
     name: "KKPhim Vietsub",
     description:
-      "Xem phim Vietsub, Thuyết Minh, Lồng Tiếng từ KKPhim. Hỗ trợ xem trực tiếp từ trang chủ Stremio (IMDb), tìm phim qua diễn viên (TMDB), phim chiếu rạp, phim lẻ, phim bộ, lọc theo Thể loại, Quốc gia và Năm.",
+      "Xem phim Vietsub, Thuyết Minh, Lồng Tiếng từ KKPhim. Hỗ trợ xem trực tiếp từ trang chủ Stremio (IMDb), tìm phim qua diễn viên (TMDB), phim chiếu rạp, phim lẻ, phim bộ, lọc theo Thể loại, Quốc gia và Năm. Có thêm danh mục phim từ Internet Archive.",
     logo: "https://phimimg.com/favicon.ico",
     resources: [
       "catalog",
       {
         name: "meta",
         types: ["movie", "series"],
-        idPrefixes: ["kkphim:"],
+        idPrefixes: ["kkphim:", ARCHIVE_ID_PREFIX],
       },
       {
         name: "stream",
         types: ["movie", "series"],
-        idPrefixes: ["kkphim:", "tt"],
+        idPrefixes: ["kkphim:", "tt", ARCHIVE_ID_PREFIX],
       },
     ],
     types: ["movie", "series"],

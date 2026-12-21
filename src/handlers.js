@@ -1,3 +1,4 @@
+const archive = require("./archiveApi");
 const kkphim = require("./kkphimApi");
 const imdbMapper = require("./imdbMapper");
 const tmdbApi = require("./tmdbApi");
@@ -62,6 +63,7 @@ function normalizeCast(actors) {
 }
 
 async function catalogHandler({ type, id, extra }) {
+  if (id === archive.CATALOG_ID) return archive.catalog({ type, extra });
   extra = extra || {};
   const page = extra.skip ? Math.floor(Number(extra.skip) / 24) + 1 : 1;
 
@@ -222,6 +224,7 @@ function parseId(id) {
 }
 
 async function metaHandler({ id }) {
+  if (id.startsWith(archive.ID_PREFIX)) return archive.meta({ id });
   const { slug } = parseId(id);
   const detail = await kkphim.getDetail(slug);
   const type = toStremioType(detail);
@@ -404,6 +407,7 @@ function buildStreamsForEpisode(server, ep, slug) {
 
 async function streamHandler({ type, id }) {
   try {
+    if (id.startsWith(archive.ID_PREFIX)) return await archive.stream({ type, id });
     // 1. Xử lý khi nhận request từ phim có ID IMDb (tt...)
     if (id.startsWith("tt")) {
       const mapped = await imdbMapper.resolveImdb(type, id);

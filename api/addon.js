@@ -2,8 +2,10 @@ const { addonBuilder, getRouter } = require("stremio-addon-sdk");
 const { buildManifest } = require("../src/manifest");
 const { catalogHandler, metaHandler, streamHandler } = require("../src/handlers");
 
-// Cached across warm invocations of the same serverless instance.
+// Refresh the manifest periodically so warm instances pick up new KKPhim genres.
+const ROUTER_TTL_MS = 60 * 60 * 1000;
 let routerPromise = null;
+let routerExpiresAt = 0;
 
 async function buildRouter() {
   const manifest = await buildManifest();
@@ -21,7 +23,10 @@ module.exports = async (req, res) => {
     if (req.url && req.url.includes("manifest.json")) {
       res.setHeader("Cache-Control", "max-age=3600, stale-while-revalidate=86400, public");
     }
-    if (!routerPromise) routerPromise = buildRouter();
+    if (!routerPromise || Date.now() >= routerExpiresAt) {
+      routerPromise = buildRouter();
+      routerExpiresAt = Date.now() + ROUTER_TTL_MS;
+    }
     const router = await routerPromise;
     router(req, res, () => {
       res.statusCode = 404;

@@ -1,6 +1,6 @@
 const kkphim = require("./kkphimApi");
 
-const POPULAR_GENRES = [
+const FALLBACK_GENRES = [
   "Hành Động",
   "Tình Cảm",
   "Hài Hước",
@@ -20,6 +20,13 @@ const POPULAR_GENRES = [
   "Chính Kịch",
   "Bí Ẩn",
   "Học Đường",
+  "Kinh Điển",
+  "Lịch Sử",
+  "Miền Tây",
+  "Phim 18+",
+  "Phim Ngắn",
+  "Thể Thao",
+  "Trẻ Em",
 ];
 
 const POPULAR_COUNTRIES = [
@@ -66,7 +73,12 @@ function buildCatalogEntry(id, name, types, filterOptions) {
 }
 
 async function buildManifest() {
-  const genreOptions = POPULAR_GENRES;
+  const genres = await kkphim.genres();
+  const genreNames = genres
+    .filter((genre) => genre && typeof genre.slug === "string" && genre.slug.trim()
+      && typeof genre.name === "string" && genre.name.trim())
+    .map((genre) => genre.name.trim());
+  const genreOptions = genreNames.length ? [...new Set(genreNames)] : FALLBACK_GENRES;
   const countryOptions = POPULAR_COUNTRIES;
 
   const catalogs = [
@@ -94,7 +106,7 @@ async function buildManifest() {
     version: "1.3.1",
     name: "KKPhim Vietsub",
     description:
-      "Xem phim Vietsub, Thuyết Minh, Lồng Tiếng từ KKPhim. Hỗ trợ xem trực tiếp từ trang chủ Stremio (IMDb), tìm phim qua diễn viên (TMDB), phim chiếu rạp, phim lẻ, phim bộ, lọc theo Quốc gia và Năm.",
+      "Xem phim Vietsub, Thuyết Minh, Lồng Tiếng từ KKPhim. Hỗ trợ xem trực tiếp từ trang chủ Stremio (IMDb), tìm phim qua diễn viên (TMDB), phim chiếu rạp, phim lẻ, phim bộ, lọc theo Thể loại, Quốc gia và Năm.",
     logo: "https://phimimg.com/favicon.ico",
     resources: [
       "catalog",
@@ -120,7 +132,6 @@ async function buildManifest() {
 
 module.exports = {
   buildManifest,
-  POPULAR_GENRES,
   POPULAR_COUNTRIES,
   POPULAR_YEARS,
 };
